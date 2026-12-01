@@ -1,0 +1,27 @@
+[package]
+name = "gh-market"
+version = "0.1.0"
+description = "GitHub 应用市场 — 以 GitHub 为源的桌面应用商店"
+authors = ["gh-market"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls", "gzip", "stream"] }
+tokio = { version = "1", features = ["full"] }
+futures-util = "0.3"
+anyhow = "1"
+thiserror = "2"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

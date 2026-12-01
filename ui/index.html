@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GitHub 应用市场</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" data-open-url="https://github.com/marketplace">
+        <span class="brand-mark" id="brandMark"></span>
+        <span class="brand-text"><b>GitHub</b><span id="brandMarket">Marketplace</span></span>
+      </a>
+
+      <div class="side-scroll">
+        <div class="side-label" data-i18n="discover">发现应用</div>
+        <nav class="nav" id="navDiscover"></nav>
+
+        <div class="side-label" data-i18n="mine">我的</div>
+        <nav class="nav" id="navMine"></nav>
+      </div>
+
+      <div class="side-foot">
+        <button class="foot-row" id="themeBtn">
+          <span class="foot-icon" id="themeIcon"></span>
+          <span id="themeLabel">深色主题</span>
+        </button>
+        <button class="foot-row" id="langBtn">
+          <span class="foot-icon" id="langIcon"></span>
+          <span id="langLabel">EN</span>
+        </button>
+        <button class="foot-row" id="settingsBtn">
+          <span class="foot-icon" id="settingsIcon"></span>
+          <span data-i18n="settings">设置</span>
+        </button>
+        <div class="user-row">
+          <span class="avatar" id="userAvatar"></span>
+          <span class="user-meta">
+            <b id="userName">GitHub</b>
+            <i id="statusText">…</i>
+          </span>
+          <span class="status-dot" id="statusDot"></span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="search" id="searchBox">
+          <span class="search-icon" id="searchIcon"></span>
+          <input id="searchInput" type="text" autocomplete="off" spellcheck="false"
+                 data-i18n-ph="searchPlaceholder" placeholder="搜索应用或开发者…" />
+          <button class="search-clear" id="searchClear" hidden aria-label="clear">×</button>
+          <kbd>Ctrl K</kbd>
+        </div>
+        <div class="topbar-right">
+          <button class="pill-btn" id="sortBtn" aria-haspopup="menu" aria-expanded="false">
+            <span id="sortLabel">推荐排序</span>
+            <span class="chev" id="sortChev"></span>
+          </button>
+          <button class="icon-btn" id="refreshBtn" title="刷新" aria-label="refresh">
+            <span id="refreshIcon"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="page-head">
+          <div>
+            <h1 id="pageTitle" data-i18n="title">应用市场</h1>
+            <p class="subtitle" id="pageSub" data-i18n="subtitle">为你的工作流挑选合适的应用，一键安装到任意仓库。</p>
+          </div>
+          <div class="head-meta">
+            <span id="resultCount">—</span>
+            <span class="head-source" id="headSource" hidden></span>
+          </div>
+        </div>
+
+        <div class="notice" id="notice" hidden></div>
+
+        <section class="grid" id="grid" aria-live="polite"></section>
+        <div class="pager" id="pager" hidden></div>
+
+        <footer class="foot-note" data-i18n="footerNote">数据来自 GitHub · 非官方客户端 · 下载前请自行评估风险</footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- 排序菜单 -->
+  <div class="menu" id="sortMenu" role="menu"></div>
+
+  <!-- 详情弹窗 -->
+  <div class="backdrop" id="detailBackdrop" hidden>
+    <div class="modal modal-detail" id="detailModal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="backdrop" id="settingsBackdrop" hidden>
+    <div class="modal modal-settings" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <h2 data-i18n="settings">设置</h2>
+          <p class="modal-sub" data-i18n="settingsSub"></p>
+        </div>
+        <button class="icon-btn" data-close="settings" aria-label="close"><span class="close-ico"></span></button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span data-i18n="tokenLabel">GitHub Token</span>
+          <input type="password" id="setToken" spellcheck="false" autocomplete="off" placeholder="ghp_…" />
+        </label>
+        <p class="hint" data-i18n="tokenHint"></p>
+
+        <label class="check">
+          <input type="checkbox" id="setProxy" />
+          <span>
+            <b data-i18n="autoProxy">自动镜像加速</b>
+            <i data-i18n="autoProxyHint"></i>
+          </span>
+        </label>
+
+        <label class="field">
+          <span data-i18n="translation">中文介绍来源</span>
+          <select id="setProvider">
+            <option value="auto" data-i18n="translateAuto"></option>
+            <option value="llm" data-i18n="translateLlm"></option>
+            <option value="google" data-i18n="translateGoogle"></option>
+            <option value="off" data-i18n="translateOff"></option>
+          </select>
+        </label>
+
+        <div class="field-grid">
+          <label class="field">
+            <span data-i18n="llmBase">LLM 接口地址</span>
+            <input type="text" id="setLlmBase" spellcheck="false" placeholder="https://api.openai.com/v1" />
+          </label>
+          <label class="field">
+            <span data-i18n="llmModel">模型名称</span>
+            <input type="text" id="setLlmModel" spellcheck="false" placeholder="gpt-4o-mini" />
+          </label>
+        </div>
+        <label class="field">
+          <span data-i18n="llmKey">LLM API Key</span>
+          <input type="password" id="setLlmKey" spellcheck="false" autocomplete="off" placeholder="sk-…" />
+        </label>
+        <p class="hint" data-i18n="llmHint"></p>
+
+        <div class="quota-box" id="quotaBox"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="settings" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" id="saveSettings" data-i18n="save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 已安装弹窗 -->
+  <div class="backdrop" id="installedBackdrop" hidden>
+    <div class="modal modal-installed" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <h2 data-i18n="installedList">已安装</h2>
+          <p class="modal-sub" id="installedSub"></p>
+        </div>
+        <button class="icon-btn" data-close="installed" aria-label="close"><span class="close-ico"></span></button>
+      </div>
+      <div class="modal-body" id="installedBody"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="i18n.js"></script>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
